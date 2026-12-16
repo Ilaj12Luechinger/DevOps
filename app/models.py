@@ -10,22 +10,39 @@ from typing import Any
 class Category:
     id: int
     title: str
-    budget: float
+    monthly_budget: float
 
 
 @dataclass
-class Purchases:
+class User:
     id: int
-    category_fk: int
+    user: str
+
+
+@dataclass
+class Purchase:
+    id: int
+    category: Category
+    user: User
     date: datetime
     amount: float
+
+
+@dataclass
+class CategorySpending:
+    id: int
+    user: User
+    category: Category
+    summedSpending: float
+    year: int
+    month: int
 
 
 class ValidationError(ValueError):
     """Raised when client input does not satisfy the Task invariants."""
 
 
-MAX_TITLE_LENGTH = 200
+MAX_STRING_LENGTH = 200
 
 
 def validate_positive_number(raw: Any, number_description) -> float:
@@ -37,12 +54,14 @@ def validate_positive_number(raw: Any, number_description) -> float:
     return positive_number
 
 
-def validate_title(raw: any) -> str:
+def validate_string(raw: any, string_description) -> str:
     if not isinstance(raw, str):
-        raise ValidationError("title must be a string")
+        raise ValidationError(f"{string_description} must be a string")
     title = raw.strip()
     if not title:
-        raise ValidationError("title must not be empty")
-    if len(title) > MAX_TITLE_LENGTH:
-        raise ValidationError(f"title must be at most {MAX_TITLE_LENGTH} characters")
+        raise ValidationError(f"{string_description} must not be empty")
+    if len(title) > MAX_STRING_LENGTH:
+        raise ValidationError(
+            f"{string_description} must be at most {MAX_STRING_LENGTH} characters"
+        )
     return title
