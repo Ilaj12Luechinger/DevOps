@@ -387,7 +387,7 @@ class PostgresBudgetRepository:
         self._pool = ConnectionPool(dsn, min_size=1, max_size=5, open=True)
         self._create_schema()
 
-    def create_schema(self) -> None:
+    def _create_schema(self) -> None:
         sql = cast(
             LiteralString,
             Path("scripts/db-initialization.sql").read_text(encoding="utf-8"),

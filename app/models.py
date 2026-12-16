@@ -6,6 +6,8 @@ import numbers
 from dataclasses import dataclass
 from typing import Any
 
+from exceptions import ValidationError
+
 
 @dataclass
 class Category:
@@ -44,10 +46,6 @@ class CategorySpending:
     summedSpending: float
     year: int
     month: int
-
-
-class ValidationError(ValueError):
-    """Raised when client input does not satisfy the Task invariants."""
 
 
 MAX_STRING_LENGTH = 200
