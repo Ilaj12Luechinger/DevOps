@@ -77,3 +77,15 @@ def validate_string(raw: any, string_description) -> str:
             f"{string_description} must be at most {MAX_STRING_LENGTH} characters"
         )
     return title
+
+
+def validate_year(raw: Any) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+        raise ValidationError("year must be a positive integer")
+    return raw
+
+
+def validate_month(raw: Any) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int) or not 1 <= raw <= 12:
+        raise ValidationError("month must be an integer between 1 and 12")
+    return raw
