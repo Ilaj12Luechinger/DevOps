@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import math
 import numbers
 from dataclasses import dataclass
 from typing import Any
@@ -10,13 +11,20 @@ from typing import Any
 class Category:
     id: int
     title: str
-    monthly_budget: float
 
 
 @dataclass
 class User:
     id: int
     user: str
+
+
+@dataclass
+class CategoryBudget:
+    id: int
+    category: Category
+    user: User
+    budget: float
 
 
 @dataclass
@@ -45,12 +53,16 @@ class ValidationError(ValueError):
 MAX_STRING_LENGTH = 200
 
 
-def validate_positive_number(raw: Any, number_description) -> float:
+def validate_money(raw: Any, number_description) -> float:
+    if isinstance(number_description, bool):
+        raise ValidationError(f"{number_description} must be a number")
     if not isinstance(raw, numbers.Number):
         raise ValidationError(f"{number_description} must be a number")
     positive_number = float(raw)
     if positive_number <= 0:
         raise ValidationError(f"{number_description} must be larger than zero")
+    if not math.isfinite(positive_number):
+        raise ValidationError(f"{number_description} must be a finite number")
     return positive_number
 
 
