@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import LiteralString, Protocol, cast
 
 import psycopg
-from config import Config
-from exceptions import ConflictError, NotFoundError
-from models import (
+from psycopg import errors
+from psycopg_pool import ConnectionPool
+
+from app.config import Config
+from app.exceptions import ConflictError, NotFoundError
+from app.models import (
     Category,
     CategoryBudget,
     CategorySpending,
@@ -22,8 +25,6 @@ from models import (
     validate_string,
     validate_year,
 )
-from psycopg import errors
-from psycopg_pool import ConnectionPool
 
 log = logging.getLogger(__name__)
 
@@ -141,7 +142,7 @@ class InMemoryBudgetRepository:
     ) -> None:
         wanted = username.casefold()
         for u in self._users.values():
-            if u.id != exclude_id and u.user.casefold() == wanted:
+            if u.id != exclude_id and u.username.casefold() == wanted:
                 raise ConflictError(f"username '{username}' is already taken")
 
     def _ensure_title_free(self, title: str, exclude_id: int | None = None) -> None:
@@ -156,7 +157,7 @@ class InMemoryBudgetRepository:
         name = validate_string(username, "username")
         with self._lock:
             self._ensure_username_free(name)
-            user = User(id=self._next_user_id, user=name)
+            user = User(id=self._next_user_id, username=name)
             self._users[user.id] = user
             self._next_user_id += 1
             return user
@@ -174,7 +175,7 @@ class InMemoryBudgetRepository:
         with self._lock:
             user = self._require_user(user_id)
             self._ensure_username_free(name, exclude_id=user_id)
-            user.user = name  # purchases hold this object, so they see the change
+            user.username = name  # purchases hold this object, so they see the change
             return user
 
     def delete_user(self, user_id: int) -> bool:

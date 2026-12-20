@@ -6,7 +6,7 @@ import numbers
 from dataclasses import dataclass
 from typing import Any
 
-from exceptions import ValidationError
+from app.exceptions import ValidationError
 
 
 @dataclass
@@ -18,7 +18,7 @@ class Category:
 @dataclass
 class User:
     id: int
-    user: str
+    username: str
 
 
 @dataclass
