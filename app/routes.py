@@ -3,8 +3,9 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
-from exceptions import ConflictError, NotFoundError, ValidationError
 from flask import Blueprint, current_app, jsonify, render_template, request
+
+from app.exceptions import ConflictError, NotFoundError, ValidationError
 
 bp = Blueprint("main", __name__)
 
