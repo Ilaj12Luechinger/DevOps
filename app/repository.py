@@ -389,10 +389,10 @@ class PostgresBudgetRepository:
         self._create_schema()
 
     def _create_schema(self) -> None:
-        sql = cast(
-            LiteralString,
-            Path("scripts/db-initialization.sql").read_text(encoding="utf-8"),
+        SQL_PATH = (
+            Path(__file__).resolve().parents[1] / "scripts" / "db-initialization.sql"
         )
+        sql = cast(LiteralString, SQL_PATH.read_text(encoding="utf-8"))
         with self._translate(), self._pool.connection() as conn:
             conn.execute(sql)
 
