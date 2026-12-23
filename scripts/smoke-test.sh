@@ -102,15 +102,15 @@ echo "  /ready OK: ${BODY}"
 # --- 3/5 create --------------------------------------------------------------
 
 echo "== 3/5 creating a user via POST /users =="
-title="smoke-test-${RANDOM}-$$"
+username="smoke-test-${RANDOM}-$$"
 raw="$(curl "${CURL_OPTS[@]}" \
   -H 'Content-Type: application/json' \
-  -d "{\"username\":\"${title}\"}" \
+  -d "{\"username\":\"${username}\"}" \
   -w $'\n%{http_code}' \
   "${BASE_URL}/users")" || fail "POST /users request failed"
 split_response "$raw"
 [ "$STATUS" = "201" ] || fail "POST /users returned HTTP ${STATUS} (expected 201); body: ${BODY}"
-printf '%s' "$BODY" | grep -q "\"title\":\"${title}\"" || fail "created user is missing its title: ${BODY}"
+printf '%s' "$BODY" | grep -q "\"username\":\"${username}\"" || fail "created user is missing its username: ${BODY}"
 
 # Parse the numeric id out of the JSON using only grep.
 id="$(printf '%s' "$BODY" | grep -oE '"id"[[:space:]]*:[[:space:]]*[0-9]+' | grep -m1 -oE '[0-9]+')"
@@ -123,7 +123,7 @@ echo "== 4/5 reading it back via GET /users/${id} =="
 raw="$(curl "${CURL_OPTS[@]}" -w $'\n%{http_code}' "${BASE_URL}/users/${id}")" || fail "GET /users/${id} request failed"
 split_response "$raw"
 [ "$STATUS" = "200" ] || fail "GET /users/${id} returned HTTP ${STATUS} (expected 200); body: ${BODY}"
-printf '%s' "$BODY" | grep -q "\"title\":\"${title}\"" || fail "read-back user is missing its title: ${BODY}"
+printf '%s' "$BODY" | grep -q "\"username\":\"${username}\"" || fail "read-back user is missing its username: ${BODY}"
 echo "  read-back OK: ${BODY}"
 
 # --- 5/5 delete --------------------------------------------------------------
