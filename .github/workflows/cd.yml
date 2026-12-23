@@ -1,8 +1,6 @@
 name: CD
 
 on:
-  push:
-    branches: [feature/ci-cd]
   workflow_run:
     workflows: ["CI"]
     types: [completed]
@@ -24,7 +22,6 @@ jobs:
     # Deploy on a manual run, or only when the upstream CI run succeeded.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'push' ||
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
