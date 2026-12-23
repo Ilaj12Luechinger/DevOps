@@ -28,7 +28,6 @@ pytest-cov==7.1.0
 python-discovery==1.9.14
 python-dotenv==1.2.4
 PyYAML==6.0.5
-ruff==0.17.7
 typing_extensions==4.16.0
 virtualenv==21.18.1
 Werkzeug==3.1.9
@@ -57,8 +56,6 @@ psycopg==3.3.10
 psycopg-binary==3.3.10
 psycopg-pool==3.3.4
 Pygments==2.21.0
-pytest==9.2.0
-pytest-cov==7.1.0
 python-discovery==1.9.14
 python-dotenv==1.2.4
 PyYAML==6.0.5
