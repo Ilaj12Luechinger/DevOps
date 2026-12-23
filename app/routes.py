@@ -30,7 +30,7 @@ def _int_value(raw: Any, field: str) -> int:
         raise ValidationError(f"missing or invalid integer '{field}'")
     try:
         return int(raw)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValidationError(f"invalid integer '{field}'") from exc
 
 
@@ -39,7 +39,7 @@ def _float_value(raw: Any, field: str) -> float:
         raise ValidationError(f"missing or invalid number '{field}'")
     try:
         return float(raw)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValidationError(f"invalid number '{field}'") from exc
 
 
@@ -246,7 +246,7 @@ def update_purchase():
 
 @bp.delete("/purchases/<int:purchase_id>")
 def delete_purchase(purchase_id: int):
-    if not _repo().delete_purchase(purchase_id):
+    if not _repo().delete_purchase(_query_int("user_id"), purchase_id):
         raise NotFoundError(f"purchase {purchase_id} not found")
     return jsonify(deleted=True), 200
 

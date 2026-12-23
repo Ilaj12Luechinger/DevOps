@@ -46,6 +46,8 @@ _BUDGET_SELECT = """
 class BudgetRepository(Protocol):
     """Storage contract. Routes depend on this, never on a concrete backend."""
 
+    def healthy(self) -> bool: ...
+
     # users
     def add_user(self, username: str) -> User: ...
     def get_user(self, user_id: int) -> User: ...
@@ -77,7 +79,7 @@ class BudgetRepository(Protocol):
     def list_purchases(self, user_id: int) -> list[Purchase]: ...
     def list_category(self, user_id: int, category_id: int) -> list[Purchase]: ...
     def update_purchase(self, user_id: int, purchase_id: int, amount: float) -> Purchase: ...
-    def delete_purchase(self, purchase_id: int) -> bool: ...
+    def delete_purchase(self, user_id: int, purchase_id: int) -> bool: ...
 
     # reports
     def sum_categories(self, user_id: int, year: int, month: int) -> list[CategorySpending]: ...
@@ -101,6 +103,9 @@ class InMemoryBudgetRepository:
         self._next_budget_id = 1
         self._next_purchase_id = 1
         self._lock = threading.RLock()  # safe under threaded servers
+
+    def healthy(self) -> bool:
+        return True
 
     # ---- internal helpers ----
 
@@ -316,9 +321,13 @@ class InMemoryBudgetRepository:
             purchase.amount = value
             return purchase
 
-    def delete_purchase(self, purchase_id: int) -> bool:
+    def delete_purchase(self, user_id: int, purchase_id: int) -> bool:
         with self._lock:
-            return self._purchases.pop(purchase_id, None) is not None
+            purchase = self._purchases.get(purchase_id)
+            if purchase is None or purchase.user.id != user_id:
+                return False
+            del self._purchases[purchase_id]
+            return True
 
     # ---- reports ----
 
@@ -364,6 +373,15 @@ class PostgresBudgetRepository:
 
     def close(self) -> None:
         self._pool.close()
+
+    def healthy(self) -> bool:
+        try:
+            with self._pool.connection(timeout=2) as conn:
+                conn.execute("SELECT 1")
+        except psycopg.Error:
+            log.warning("database health check failed", exc_info=True)
+            return False
+        return True
 
     # ---- internal helpers ----
 
@@ -429,7 +447,7 @@ class PostgresBudgetRepository:
             ).fetchone()
 
         if row is None:
-            return None
+            raise NotFoundError(f"purchase {purchase_id} not found")
 
         return self._map_row_to_purchase(row)
 
@@ -442,7 +460,7 @@ class PostgresBudgetRepository:
             ).fetchone()
 
         if row is None:
-            return None
+            raise NotFoundError(f"no budget for user {user_id} in category {category_id}")
 
         return self._map_row_to_budget(row)
 
@@ -641,9 +659,15 @@ class PostgresBudgetRepository:
             ).fetchone()
         return replace(existing, amount=float(row[0]))
 
-    def delete_purchase(self, purchase_id: int) -> bool:
+    def delete_purchase(self, user_id: int, purchase_id: int) -> bool:
         with self._pool.connection() as conn:
-            return conn.execute("DELETE FROM purchases WHERE id = %s", (purchase_id,)).rowcount > 0
+            return (
+                conn.execute(
+                    "DELETE FROM purchases WHERE id = %s AND user_id = %s",
+                    (purchase_id, user_id),
+                ).rowcount
+                > 0
+            )
 
     # ---- reports ----
 
