@@ -30,7 +30,7 @@ def _int_value(raw: Any, field: str) -> int:
         raise ValidationError(f"missing or invalid integer '{field}'")
     try:
         return int(raw)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValidationError(f"invalid integer '{field}'") from exc
 
 
@@ -39,7 +39,7 @@ def _float_value(raw: Any, field: str) -> float:
         raise ValidationError(f"missing or invalid number '{field}'")
     try:
         return float(raw)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValidationError(f"invalid number '{field}'") from exc
 
 
@@ -111,9 +111,7 @@ def get_user(user_id: int):
 @bp.put("/users")
 def update_user():
     body = _json_body()
-    user = _repo().update_user(
-        _int_value(body.get("user_id"), "user_id"), body.get("username")
-    )
+    user = _repo().update_user(_int_value(body.get("user_id"), "user_id"), body.get("username"))
     return jsonify(asdict(user)), 200
 
 
@@ -181,9 +179,7 @@ def get_category_budgets():
         category_id = _query_int("category_id")
         item = _repo().get_category_budget(user_id, category_id)
         if item is None:
-            raise NotFoundError(
-                f"no budget for user {user_id} in category {category_id}"
-            )
+            raise NotFoundError(f"no budget for user {user_id} in category {category_id}")
         return jsonify(asdict(item)), 200
     return jsonify([asdict(i) for i in _repo().list_category_budgets(user_id)]), 200
 
@@ -233,9 +229,7 @@ def get_purchases():
         return jsonify(asdict(purchase)), 200
     if "category_id" in request.args:
         category_id = _query_int("category_id")
-        return jsonify(
-            [asdict(p) for p in _repo().list_category(user_id, category_id)]
-        ), 200
+        return jsonify([asdict(p) for p in _repo().list_category(user_id, category_id)]), 200
     return jsonify([asdict(p) for p in _repo().list_purchases(user_id)]), 200
 
 
@@ -252,7 +246,7 @@ def update_purchase():
 
 @bp.delete("/purchases/<int:purchase_id>")
 def delete_purchase(purchase_id: int):
-    if not _repo().delete_purchase(purchase_id):
+    if not _repo().delete_purchase(_query_int("user_id"), purchase_id):
         raise NotFoundError(f"purchase {purchase_id} not found")
     return jsonify(deleted=True), 200
 

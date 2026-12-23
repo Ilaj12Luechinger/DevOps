@@ -52,11 +52,12 @@ MAX_STRING_LENGTH = 200
 
 
 def validate_money(raw: Any, number_description) -> float:
-    if isinstance(number_description, bool):
+    if isinstance(raw, bool):
         raise ValidationError(f"{number_description} must be a number")
     if not isinstance(raw, numbers.Number):
         raise ValidationError(f"{number_description} must be a number")
-    positive_number = float(raw)
+    # Round first: the database stores two decimals.
+    positive_number = round(float(raw), 2)
     if positive_number <= 0:
         raise ValidationError(f"{number_description} must be larger than zero")
     if not math.isfinite(positive_number):
