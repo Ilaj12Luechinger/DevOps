@@ -12,7 +12,7 @@ services:
 
     healthCheckPath: /health
 
-    autoDeployTrigger: commit
+    autoDeployTrigger: "off"
 
     envVars:
       - key: PORT
@@ -30,3 +30,5 @@ services:
 
 databases:
   - name: budget-db
+    plan: free
+    region: frankfurt
