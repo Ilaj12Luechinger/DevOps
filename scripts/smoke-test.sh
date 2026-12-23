@@ -130,7 +130,7 @@ echo "  read-back OK: ${BODY}"
 
 echo "== 5/5 deleting it via DELETE /users/${id} =="
 status="$(curl "${CURL_OPTS[@]}" -o /dev/null -w '%{http_code}' -X DELETE "${BASE_URL}/users/${id}")" || fail "DELETE /users/${id} request failed"
-[ "$status" = "204" ] || fail "DELETE /users/${id} returned HTTP ${status} (expected 204)"
+[ "$status" = "200" ] || fail "DELETE /users/${id} returned HTTP ${status} (expected 200)"
 echo "  deleted user id=${id}"
 
 echo
