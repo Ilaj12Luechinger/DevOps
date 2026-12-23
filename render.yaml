@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: budget
+    runtime: docker
+
+    plan: free
+    region: frankfurt
+    branch: main
+
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    
+    healthCheckPath: /health
+
+    autoDeployTrigger: commit
+
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: GUNICORN_WORKERS
+        value: "1"
+      - key: APP_VERSION
+        value: "1.0.0"
+      - key: LOG_LEVEL
+        value: INFO
