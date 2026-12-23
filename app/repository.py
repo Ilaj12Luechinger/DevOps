@@ -72,21 +72,15 @@ class BudgetRepository(Protocol):
     def delete_category_budget(self, user_id: int, category_id: int) -> bool: ...
 
     # purchases
-    def add_purchase(
-        self, user_id: int, category_id: int, amount: float
-    ) -> Purchase: ...
+    def add_purchase(self, user_id: int, category_id: int, amount: float) -> Purchase: ...
     def get_purchase(self, user_id: int, purchase_id: int) -> Purchase: ...
     def list_purchases(self, user_id: int) -> list[Purchase]: ...
     def list_category(self, user_id: int, category_id: int) -> list[Purchase]: ...
-    def update_purchase(
-        self, user_id: int, purchase_id: int, amount: float
-    ) -> Purchase: ...
+    def update_purchase(self, user_id: int, purchase_id: int, amount: float) -> Purchase: ...
     def delete_purchase(self, purchase_id: int) -> bool: ...
 
     # reports
-    def sum_categories(
-        self, user_id: int, year: int, month: int
-    ) -> list[CategorySpending]: ...
+    def sum_categories(self, user_id: int, year: int, month: int) -> list[CategorySpending]: ...
 
 
 class InMemoryBudgetRepository:
@@ -133,13 +127,9 @@ class InMemoryBudgetRepository:
         try:
             return self._budgets[(user_id, category_id)]
         except KeyError:
-            raise NotFoundError(
-                f"no budget for user {user_id} in category {category_id}"
-            ) from None
+            raise NotFoundError(f"no budget for user {user_id} in category {category_id}") from None
 
-    def _ensure_username_free(
-        self, username: str, exclude_id: int | None = None
-    ) -> None:
+    def _ensure_username_free(self, username: str, exclude_id: int | None = None) -> None:
         wanted = username.casefold()
         for u in self._users.values():
             if u.id != exclude_id and u.username.casefold() == wanted:
@@ -183,12 +173,8 @@ class InMemoryBudgetRepository:
         with self._lock:
             if self._users.pop(user_id, None) is None:
                 return False
-            self._purchases = {
-                pid: p for pid, p in self._purchases.items() if p.user.id != user_id
-            }
-            self._budgets = {
-                key: b for key, b in self._budgets.items() if key[0] != user_id
-            }
+            self._purchases = {pid: p for pid, p in self._purchases.items() if p.user.id != user_id}
+            self._budgets = {key: b for key, b in self._budgets.items() if key[0] != user_id}
             return True
 
     # ---- categories ----
@@ -224,20 +210,14 @@ class InMemoryBudgetRepository:
             if self._categories.pop(category_id, None) is None:
                 return False
             self._purchases = {
-                pid: p
-                for pid, p in self._purchases.items()
-                if p.category.id != category_id
+                pid: p for pid, p in self._purchases.items() if p.category.id != category_id
             }
-            self._budgets = {
-                key: b for key, b in self._budgets.items() if key[1] != category_id
-            }
+            self._budgets = {key: b for key, b in self._budgets.items() if key[1] != category_id}
             return True
 
     # ---- category budgets ----
 
-    def add_category_budget(
-        self, user_id: int, category_id: int, budget: float
-    ) -> CategoryBudget:
+    def add_category_budget(self, user_id: int, category_id: int, budget: float) -> CategoryBudget:
         value = validate_money(budget, "budget")
         with self._lock:
             user = self._require_user(user_id)
@@ -328,9 +308,7 @@ class InMemoryBudgetRepository:
                 key=lambda p: (p.date, p.id),
             )
 
-    def update_purchase(
-        self, user_id: int, purchase_id: int, amount: float
-    ) -> Purchase:
+    def update_purchase(self, user_id: int, purchase_id: int, amount: float) -> Purchase:
         value = validate_money(amount, "amount")
         with self._lock:
             self._require_user(user_id)
@@ -344,27 +322,17 @@ class InMemoryBudgetRepository:
 
     # ---- reports ----
 
-    def sum_categories(
-        self, user_id: int, year: int, month: int
-    ) -> list[CategorySpending]:
+    def sum_categories(self, user_id: int, year: int, month: int) -> list[CategorySpending]:
         if isinstance(year, bool) or not isinstance(year, int) or year < 1:
             raise ValidationError("year must be a positive integer")
-        if (
-            isinstance(month, bool)
-            or not isinstance(month, int)
-            or not 1 <= month <= 12
-        ):
+        if isinstance(month, bool) or not isinstance(month, int) or not 1 <= month <= 12:
             raise ValidationError("month must be an integer between 1 and 12")
 
         with self._lock:
             user = self._require_user(user_id)
             totals: dict[int, float] = {}
             for p in self._purchases.values():
-                if (
-                    p.user.id == user_id
-                    and p.date.year == year
-                    and p.date.month == month
-                ):
+                if p.user.id == user_id and p.date.year == year and p.date.month == month:
                     totals[p.category.id] = totals.get(p.category.id, 0.0) + p.amount
 
             return [
@@ -389,9 +357,7 @@ class PostgresBudgetRepository:
         self._create_schema()
 
     def _create_schema(self) -> None:
-        SQL_PATH = (
-            Path(__file__).resolve().parents[1] / "scripts" / "db-initialization.sql"
-        )
+        SQL_PATH = Path(__file__).resolve().parents[1] / "scripts" / "db-initialization.sql"
         sql = cast(LiteralString, SQL_PATH.read_text(encoding="utf-8"))
         with self._translate(), self._pool.connection() as conn:
             conn.execute(sql)
@@ -519,9 +485,7 @@ class PostgresBudgetRepository:
     def delete_user(self, user_id: int) -> bool:
         """Deletes the user together with their purchases and budgets (FK cascade)."""
         with self._pool.connection() as conn:
-            return (
-                conn.execute("DELETE FROM users WHERE id = %s", (user_id,)).rowcount > 0
-            )
+            return conn.execute("DELETE FROM users WHERE id = %s", (user_id,)).rowcount > 0
 
     # ---- categories ----
 
@@ -542,9 +506,7 @@ class PostgresBudgetRepository:
 
     def list_categories(self) -> list[Category]:
         with self._pool.connection() as conn:
-            rows = conn.execute(
-                "SELECT id, title FROM categories ORDER BY id"
-            ).fetchall()
+            rows = conn.execute("SELECT id, title FROM categories ORDER BY id").fetchall()
         return [Category(*row) for row in rows]
 
     def update_category(self, category_id: int, title: str) -> Category:
@@ -564,18 +526,11 @@ class PostgresBudgetRepository:
     def delete_category(self, category_id: int) -> bool:
         """Deletes the category together with its purchases and budgets (FK cascade)."""
         with self._pool.connection() as conn:
-            return (
-                conn.execute(
-                    "DELETE FROM categories WHERE id = %s", (category_id,)
-                ).rowcount
-                > 0
-            )
+            return conn.execute("DELETE FROM categories WHERE id = %s", (category_id,)).rowcount > 0
 
     # ---- category budgets ----
 
-    def add_category_budget(
-        self, user_id: int, category_id: int, budget: float
-    ) -> CategoryBudget:
+    def add_category_budget(self, user_id: int, category_id: int, budget: float) -> CategoryBudget:
         value = validate_money(budget, "budget")
         user = self._require_user(user_id)
         category = self._require_category(category_id)
@@ -627,8 +582,7 @@ class PostgresBudgetRepository:
         with self._pool.connection() as conn:
             return (
                 conn.execute(
-                    "DELETE FROM category_budgets "
-                    "WHERE user_id = %s AND category_id = %s",
+                    "DELETE FROM category_budgets WHERE user_id = %s AND category_id = %s",
                     (user_id, category_id),
                 ).rowcount
                 > 0
@@ -660,8 +614,7 @@ class PostgresBudgetRepository:
         self._require_user(user_id)
         with self._pool.connection() as conn:
             rows = conn.execute(
-                _PURCHASE_SELECT
-                + " WHERE p.user_id = %s ORDER BY p.purchased_at, p.id",
+                _PURCHASE_SELECT + " WHERE p.user_id = %s ORDER BY p.purchased_at, p.id",
                 (user_id,),
             ).fetchall()
         return [self._map_row_to_purchase(row) for row in rows]
@@ -677,34 +630,24 @@ class PostgresBudgetRepository:
             ).fetchall()
         return [self._map_row_to_purchase(row) for row in rows]
 
-    def update_purchase(
-        self, user_id: int, purchase_id: int, amount: float
-    ) -> Purchase:
+    def update_purchase(self, user_id: int, purchase_id: int, amount: float) -> Purchase:
         value = validate_money(amount, "amount")
         self._require_user(user_id)
         existing = self._require_purchase(user_id, purchase_id)
         with self._translate(), self._pool.connection() as conn:
             row = conn.execute(
-                "UPDATE purchases SET amount = %s "
-                "WHERE id = %s AND user_id = %s RETURNING amount",
+                "UPDATE purchases SET amount = %s WHERE id = %s AND user_id = %s RETURNING amount",
                 (value, purchase_id, user_id),
             ).fetchone()
         return replace(existing, amount=float(row[0]))
 
     def delete_purchase(self, purchase_id: int) -> bool:
         with self._pool.connection() as conn:
-            return (
-                conn.execute(
-                    "DELETE FROM purchases WHERE id = %s", (purchase_id,)
-                ).rowcount
-                > 0
-            )
+            return conn.execute("DELETE FROM purchases WHERE id = %s", (purchase_id,)).rowcount > 0
 
     # ---- reports ----
 
-    def sum_categories(
-        self, user_id: int, year: int, month: int
-    ) -> list[CategorySpending]:
+    def sum_categories(self, user_id: int, year: int, month: int) -> list[CategorySpending]:
         year = validate_year(year)
         month = validate_month(month)
         user = self._require_user(user_id)
