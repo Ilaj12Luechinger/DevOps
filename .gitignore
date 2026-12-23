@@ -227,3 +227,6 @@ __marimo__/
 
 # Coverage Report
 .coverage
+
+# Zone.Identifier
+*Zone.Identifier
