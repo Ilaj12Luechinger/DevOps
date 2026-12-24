@@ -1,0 +1,15 @@
+# kind cluster
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: budget
+nodes:
+  - role: control-plane
+    # Forward NodePort 30080 from the host to this node so that
+    # http://localhost:30080 reaches the NodePort service (service-nodeport.yaml).
+    # kube-proxy routes from here to a READY pod on any node.
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+  - role: worker
+  - role: worker

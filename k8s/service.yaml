@@ -1,0 +1,24 @@
+# Stable in-cluster address for the pods. Pods are short-lived and change their
+# IP; the Service stays constant. It finds its pods via the selector
+# (app: budget) and load-balances requests across all READY pods.
+#
+# In-cluster DNS name: budget.budget.svc.cluster.local
+# (scheme: <service>.<namespace>.svc.cluster.local)
+apiVersion: v1
+kind: Service
+metadata:
+  name: budget
+  namespace: budget
+  labels:
+    app: budget
+spec:
+  type: ClusterIP
+  selector:
+    app: budget
+  ports:
+    - name: http
+      port: 80
+      # targetPort is the container port (8000). A wrong value here is a common
+      # mistake: the Service is reachable but only returns timeouts.
+      targetPort: 8000
+      protocol: TCP
