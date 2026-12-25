@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: budget
+  namespace: budget
+  labels:
+    app: budget
+spec:
+  replicas: 3 # scales to 3 replicas instead of one
+  selector:
+    matchLabels:
+      app: budget
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # Max Number over limit
+      maxUnavailable: 0 # max number of replicas unavailable
+  template:
+    metadata:
+      labels:
+        app: budget
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: budget
+          image: budget:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: budget-config
+            # Database Secret intentionally disabled: in the lab the app runs
+            # in-memory. Only uncomment with a running Postgres instance,
+            # otherwise /ready fails and no pod becomes Ready.
+            # - secretRef:
+            #     name: budget-secret
+          lifecycle: # The PreStop is necessary to have no service unavailable during the rollout
+            preStop:
+              exec:
+                command: 
+                - /bin/sh
+                - -c
+                - sleep 15
+          livenessProbe:
+          # The Liveness Probe check if the process is still available, the database is not checked
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+          # The readiness Probe checks if the Database is ready
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            # REQUIRED for readOnlyRootFilesystem: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

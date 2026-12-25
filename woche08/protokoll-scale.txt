@@ -1,0 +1,4 @@
+NAME                      READY   STATUS    RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+budget-6bd6598fd7-bmbwk   1/1     Running   0          2m42s   10.244.2.14   budget-worker    <none>           <none>
+budget-6bd6598fd7-h9xkn   1/1     Running   0          2m48s   10.244.1.19   budget-worker2   <none>           <none>
+budget-6bd6598fd7-sjcwq   1/1     Running   0          2m36s   10.244.1.20   budget-worker2   <none>           <none>

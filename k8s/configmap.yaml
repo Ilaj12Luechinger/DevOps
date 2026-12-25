@@ -1,0 +1,11 @@
+# Configmap is used for not secret variables
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: budget-config
+  namespace: budget
+  labels:
+    app: budget
+data:
+  APP_VERSION: "1.0.0"
+  LOG_LEVEL: "INFO"

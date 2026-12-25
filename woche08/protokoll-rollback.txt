@@ -1,0 +1,26 @@
+(.venv) ilaj2@IlajsPC:~/DevOps/k8s$ kubectl -n budget rollout history deployment/budget
+deployment.apps/budget 
+REVISION  CHANGE-CAUSE
+4         <none>
+5         <none>
+7         <none>
+8         <none>
+9         <none>
+10        <none>
+11        <none>
+
+(.venv) ilaj2@IlajsPC:~/DevOps/k8s$ kubectl -n budget rollout undo deployment/budget
+Warning: resource deployments/budget was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/budget rolled back
+(.venv) ilaj2@IlajsPC:~/DevOps/k8s$ kubectl -n budget rollout history deployment/budget
+deployment.apps/budget 
+REVISION  CHANGE-CAUSE
+4         <none>
+5         <none>
+7         <none>
+8         <none>
+9         <none>
+11        <none>
+12        <none>
+
+(.venv) ilaj2@IlajsPC:~/DevOps/k8s$ 
