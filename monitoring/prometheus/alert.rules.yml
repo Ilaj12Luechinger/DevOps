@@ -1,0 +1,50 @@
+groups:
+  - name: budget
+    rules:
+      - alert: BudgetDown
+        expr: up{job="budget"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Budget target is not reachable"
+          description: "Prometheus has not been able to scrape {{ $labels.instance }} for more than 1 minute."
+          runbook_url: "https://runbooks.example.com/budget/BudgetDown"  # PLACEHOLDER
+
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+            /
+          sum(rate(flask_http_request_total[5m]))
+            > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on Budget"
+          description: "{{ $value | humanizePercentage }} of requests returned a 5xx status over the last 5 minutes (threshold 5%)."
+          runbook_url: "https://runbooks.example.com/budget/HighErrorRate"  # PLACEHOLDER
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(flask_http_request_duration_seconds_bucket[5m]))
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 request latency on Budget"
+          description: "95th percentile latency is {{ $value | humanizeDuration }} over the last 5 minutes (threshold 1s)."
+          runbook_url: "https://runbooks.example.com/budget/HighLatencyP95" 
+      
+      - alert: HighCpuUsage
+        expr: rate(process_cpu_seconds_total{job="budget"}[1m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on Budget"
+          description: "{{ $labels.instance }} has used {{ $value | humanizePercentage }} of one CPU core (threshold 80%)."
