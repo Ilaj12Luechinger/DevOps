@@ -27,7 +27,7 @@ def create_app(
     app.extensions["repository"] = repository or create_repository(config)
 
     metrics = PrometheusMetrics(app, registry=registry)
-    metrics.info("taskboard_info", "Application info", version=config.version)
+    metrics.info("budget_info", "Application info", version=config.version)
 
     from app.routes import bp
 
