@@ -27,7 +27,7 @@ def test_user_crud(client):
     assert client.get(f"/users/{uid}").get_json()["username"] == "bob"
     updated = client.put("/users", json={"user_id": uid, "username": "rob"})
     assert updated.get_json()["username"] == "rob"
-    assert client.delete(f"/users/{uid}").status_code == 200
+    assert client.delete(f"/users/{uid}").status_code == 204
     assert client.delete(f"/users/{uid}").status_code == 404
 
 
@@ -37,7 +37,7 @@ def test_category_crud(client):
     assert client.get(f"/categories/{cid}").status_code == 200
     updated = client.put("/categories", json={"category_id": cid, "title": "home"})
     assert updated.get_json()["title"] == "home"
-    assert client.delete(f"/categories/{cid}").status_code == 200
+    assert client.delete(f"/categories/{cid}").status_code == 204
     assert client.delete(f"/categories/{cid}").status_code == 404
 
 
@@ -49,7 +49,7 @@ def test_budget_crud(client):
     assert client.get(query).get_json()["budget"] == 100
     assert len(client.get("/budgets?user_id=1").get_json()) == 1
     assert client.put("/budgets", json={**body, "budget": 5}).get_json()["budget"] == 5
-    assert client.delete(query).status_code == 200
+    assert client.delete(query).status_code == 204
     assert client.delete(query).status_code == 404
     assert client.get(query).status_code == 404
 
@@ -71,7 +71,7 @@ def test_purchases_and_report(client):
 
     updated = client.put("/purchases", json={"user_id": 1, "purchase_id": pid, "amount": 3})
     assert updated.get_json()["amount"] == 3
-    assert client.delete(f"/purchases/{pid}?user_id=1").status_code == 200
+    assert client.delete(f"/purchases/{pid}?user_id=1").status_code == 204
     assert client.delete(f"/purchases/{pid}?user_id=1").status_code == 404
 
 
