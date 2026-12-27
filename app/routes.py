@@ -119,7 +119,7 @@ def update_user():
 def delete_user(user_id: int):
     if not _repo().delete_user(user_id):
         raise NotFoundError(f"user {user_id} not found")
-    return jsonify(deleted=True), 200
+    return jsonify(deleted=True), 204
 
 
 # ---- categories ----
@@ -155,7 +155,7 @@ def update_category():
 def delete_category(category_id: int):
     if not _repo().delete_category(category_id):
         raise NotFoundError(f"category {category_id} not found")
-    return jsonify(deleted=True), 200
+    return jsonify(deleted=True), 204
 
 
 # ---- category budgets ----
@@ -201,7 +201,7 @@ def delete_category_budget():
     category_id = _query_int("category_id")
     if not _repo().delete_category_budget(user_id, category_id):
         raise NotFoundError(f"no budget for user {user_id} in category {category_id}")
-    return jsonify(deleted=True), 200
+    return jsonify(deleted=True), 204
 
 
 # ---- purchases ----
@@ -248,7 +248,7 @@ def update_purchase():
 def delete_purchase(purchase_id: int):
     if not _repo().delete_purchase(_query_int("user_id"), purchase_id):
         raise NotFoundError(f"purchase {purchase_id} not found")
-    return jsonify(deleted=True), 200
+    return jsonify(deleted=True), 204
 
 
 # ---- reports ----
